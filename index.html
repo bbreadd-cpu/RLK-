@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>RHYTHM // LOCK v4.5 — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: #11131a;
+      --panel-2: #171a24;
+      --border: #252a3a;
+      --text: #eef1f7;
+      --muted: #848da3;
+      --accent: #00f0ff;
+      --accent-dim: rgba(0, 240, 255, 0.14);
+      --danger: #ff2a5f;
+      --danger-dim: rgba(255, 42, 95, 0.16);
+      --warn: #ffb800;
+      --ok: #00e676;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 36px;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05070a;
+      padding: 11px 16px;
+    }
+
+    .btn-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .btn-demo {
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--ok);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      padding: 12px 16px;
+    }
+
+    .btn-warn {
+      background: rgba(255, 184, 0, 0.16);
+      color: var(--warn);
+      border: 1px solid rgba(255, 184, 0, 0.45);
+      padding: 12px 16px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 14px;
+      font-size: 15px;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .status-line.ok { color: var(--ok); }
+    .status-line.err { color: var(--danger); }
+
+    /* Mode Selector */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .mode-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .mode-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 12px 11px;
+      border-radius: 12px;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 4px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .mode-btn strong {
+      font-size: 13px;
+      color: inherit;
+    }
+
+    .mode-btn span {
+      font-size: 11px;
+      font-weight: 400;
+      opacity: 0.82;
+      line-height: 1.3;
+    }
+
+    /* Sliders & Controls */
+    .slider-block {
+      margin-bottom: 14px;
+    }
+
+    .slider-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .slider-val {
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 4px;
+    }
+
+    .pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill.active {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .toggle-row:first-of-type {
+      border-top: none;
+    }
+
+    .toggle-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+
+    .legend-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .legend-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .legend-tag {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .tag-trap { background: var(--danger-dim); color: var(--danger); border: 1px solid rgba(255,42,95,0.35); }
+    .tag-boost { background: rgba(0,230,118,0.14); color: var(--ok); border: 1px solid rgba(0,230,118,0.35); }
+    .tag-safe { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(0,240,255,0.35); }
+
+    /* PLAYER SCREEN */
+    #playerScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #050608;
+      z-index: 100;
+      flex-direction: column;
+    }
+
+    #playerScreen.overdrive {
+      box-shadow: inset 0 0 54px rgba(255, 42, 95, 0.5);
+    }
+
+    .player-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(10, 12, 18, 0.92);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .player-stats {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      flex-wrap: wrap;
+    }
+
+    .speed-chip {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .wheel-chip {
+      display: none;
+      background: rgba(255, 184, 0, 0.16);
+      color: var(--warn);
+      border: 1px solid rgba(255, 184, 0, 0.45);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .wheel-chip.visible {
+      display: inline-block;
+    }
+
+    #playerScreen.overdrive .speed-chip {
+      background: var(--danger-dim);
+      color: var(--danger);
+      border-color: rgba(255, 42, 95, 0.45);
+    }
+
+    .overdrive-tag {
+      display: none;
+      background: var(--danger);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      animation: blink 0.5s infinite alternate;
+    }
+
+    #playerScreen.overdrive .overdrive-tag {
+      display: inline-block;
+    }
+
+    @keyframes blink {
+      from { opacity: 1; }
+      to { opacity: 0.45; }
+    }
+
+    /* Board Track Bar (Mode 3) */
+    .board-bar {
+      display: none;
+      padding: 8px 14px;
+      background: #0c0e14;
+      border-bottom: 1px solid var(--border);
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .board-bar.visible {
+      display: flex;
+    }
+
+    .board-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      gap: 8px;
+    }
+
+    .board-cell-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .board-track {
+      position: relative;
+      height: 8px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .board-fill {
+      height: 100%;
+      width: 1%;
+      background: linear-gradient(90deg, var(--accent), var(--warn), var(--danger));
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .queued-dice-banner {
+      display: none;
+      background: rgba(0, 240, 255, 0.12);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px 12px;
+    }
+
+    .queued-dice-banner.trap {
+      background: var(--danger-dim);
+      border-bottom-color: rgba(255, 42, 95, 0.35);
+      color: var(--danger);
+    }
+
+    .queued-dice-banner.boost {
+      background: rgba(0, 230, 118, 0.14);
+      border-bottom-color: rgba(0, 230, 118, 0.35);
+      color: var(--ok);
+    }
+
+    .queued-dice-banner.visible {
+      display: block;
+    }
+
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .media-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .media-box img,
+    .media-box video {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      object-fit: contain;
+      transition: filter 0.14s linear;
+    }
+
+    .reveal-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(8, 9, 13, 0.88);
+      border: 1px solid var(--warn);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      z-index: 5;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Card Pick Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 540px;
+      height: 82%;
+      max-height: 540px;
+    }
+
+    .cards-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pick-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #playerScreen.overdrive .pick-card {
+      border-color: var(--danger);
+      box-shadow: 0 0 18px rgba(255, 42, 95, 0.35);
+    }
+
+    .pick-card img,
+    .pick-card video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(28px) brightness(0.65) saturate(1.4);
+      transform: scale(1.2);
+      pointer-events: none;
+    }
+
+    .pick-card-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(8, 9, 13, 0.35);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      padding: 6px;
+    }
+
+    /* WHEEL / DRUM OVERLAY */
+    .wheel-overlay {
+      pointer-events: none;
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 6, 8, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 30;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .wheel-overlay.visible {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .wheel-drum-window {
+      width: 100%;
+      max-width: 380px;
+      height: 186px;
+      background: var(--panel);
+      border: 2px solid var(--warn);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 32px rgba(255, 184, 0, 0.22);
+    }
+
+    .wheel-drum-window::before,
+    .wheel-drum-window::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .wheel-drum-window::before {
+      top: 0;
+      background: linear-gradient(180deg, rgba(17, 19, 26, 0.96), rgba(17, 19, 26, 0));
+    }
+
+    .wheel-drum-window::after {
+      bottom: 0;
+      background: linear-gradient(0deg, rgba(17, 19, 26, 0.96), rgba(17, 19, 26, 0));
+    }
+
+    .wheel-pointer-bar {
+      position: absolute;
+      top: 50%;
+      left: 8px;
+      right: 8px;
+      height: 54px;
+      transform: translateY(-50%);
+      border: 2px solid var(--accent);
+      background: rgba(0, 240, 255, 0.08);
+      border-radius: 12px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .wheel-reel {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      will-change: transform;
+    }
+
+    .wheel-slot {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 0 14px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .wheel-desc-box {
+      max-width: 380px;
+      width: 100%;
+      min-height: 58px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* FREEZE OVERLAY */
+    .freeze-overlay {
+      pointer-events: none;
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(160, 12, 42, 0.92);
+      backdrop-filter: blur(6px);
+      z-index: 35;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      animation: freezePulse 0.6s infinite alternate;
+    }
+
+    .freeze-overlay.visible {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    @keyframes freezePulse {
+      from { background: rgba(155, 12, 40, 0.9); }
+      to { background: rgba(215, 22, 62, 0.95); }
+    }
+
+    .freeze-timer {
+      font-size: 56px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    /* DICE DISPLAY */
+    .dice-overlay {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      max-width: 380px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.75);
+    }
+
+    .dice-overlay.visible {
+      display: flex;
+    }
+
+    .dice-cube {
+      width: 84px;
+      height: 84px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #1c202e, #12151f);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--accent);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+      transition: transform 0.15s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dice-cube.rolling {
+      animation: diceShake 0.11s infinite alternate;
+    }
+
+    .dice-cube.trap {
+      border-color: var(--danger);
+      color: var(--danger);
+      box-shadow: 0 0 28px rgba(255, 42, 95, 0.4);
+    }
+
+    .dice-cube.boost {
+      border-color: var(--ok);
+      color: var(--ok);
+      box-shadow: 0 0 28px rgba(0, 230, 118, 0.35);
+    }
+
+    @keyframes diceShake {
+      from { transform: rotate(-9deg) scale(1.06); }
+      to { transform: rotate(9deg) scale(0.96); }
+    }
+
+    .dice-steps-badge {
+      font-size: 16px;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      display: none;
+    }
+
+    .dice-steps-badge.visible {
+      display: inline-block;
+    }
+
+    .dice-steps-badge.trap {
+      background: var(--danger-dim);
+      color: var(--danger);
+    }
+
+    .dice-steps-badge.boost {
+      background: rgba(0, 230, 118, 0.15);
+      color: var(--ok);
+    }
+
+    .dice-event-text {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      min-height: 38px;
+      color: var(--text);
+    }
+
+    .dice-next-cells {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--panel-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+      width: 100%;
+    }
+
+    /* REST PAUSE OVERLAY */
+    .rest-overlay {
+      pointer-events: none;
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 6, 8, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 25;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .rest-overlay.visible {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    .rest-timer {
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--warn);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Metronome HUD */
+    .hud-bottom {
+      padding: 12px 14px 18px;
+      background: rgba(10, 12, 18, 0.94);
+      border-top: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .metro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .pulse-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--border);
+      transition: transform 0.06s ease, background 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .pulse-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 16px var(--accent);
+      transform: scale(1.3);
+    }
+
+    .pulse-dot.accent {
+      background: var(--warn);
+      box-shadow: 0 0 20px var(--warn);
+      transform: scale(1.45);
+    }
+
+    #playerScreen.overdrive .pulse-dot.active,
+    #playerScreen.overdrive .pulse-dot.accent {
+      background: var(--danger);
+      box-shadow: 0 0 20px var(--danger);
+    }
+
+    .metro-info {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    #playerScreen.overdrive .progress-fill {
+      background: var(--danger);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 8px;
+    }
+
+    .controls-grid.two-cols {
+      grid-template-columns: 1fr 1.25fr;
+    }
+
+    .btn-almost {
+      background: rgba(255, 184, 0, 0.14);
+      color: var(--warn);
+      border: 1px solid rgba(255, 184, 0, 0.4);
+      padding: 12px 8px;
+    }
+
+    .btn-almost.unlocked {
+      background: var(--warn);
+      color: #08090d;
+    }
+
+    .btn-finish {
+      background: var(--danger-dim);
+      color: var(--danger);
+      border: 1px solid rgba(255, 42, 95, 0.4);
+      padding: 12px 8px;
+    }
+
+    .btn-finish:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(255, 42, 95, 0.45);
+    }
+
+    .btn-next {
+      background: var(--accent);
+      color: #05070a;
+      padding: 12px 10px;
+    }
+
+    .btn-dice-action {
+      background: var(--accent);
+      color: #05070a;
+      padding: 12px 10px;
+    }
+
+    /* End Screen */
+    #endScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 8, 0.96);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .end-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 18px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .end-box h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .end-stats {
+      margin: 16px 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-cell {
+      background: var(--panel-2);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .stat-cell strong {
+      display: block;
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .stat-cell span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container" id="setupScreen">
+    <header>
+      <div class="logo">RHYTHM <span>//</span> LOCK <span style="font-size:11px;opacity:0.75;">v4.6</span></div>
+      <div class="badge" id="dbBadge">База: 0</div>
+    </header>
+
+    <!-- 1. TELEGRAM SYNC -->
+    <div class="card">
+      <div class="card-title">
+        <span>1. База медиа из Telegram</span>
+        <span id="tgUserTag" style="color: var(--accent); font-size: 11px;"></span>
+      </div>
+
+      <div class="field">
+        <label>Токен бота (@BotFather) — хранится локально на устройстве</label>
+        <input type="password" id="botTokenInput" placeholder="7123456789:AAH..." />
+      </div>
+
+      <div class="field">
+        <label>ID чата или канала (необязательно — иначе соберёт со всех)</label>
+        <input type="text" id="chatIdInput" placeholder="-1001234567890" />
+      </div>
+
+      <div class="btn-row" style="margin-top: 10px;">
+        <button type="button" class="btn-primary" id="syncTgBtn" style="flex: 1;">🔄 Синхронизировать из ТГ</button>
+        <button type="button" class="btn-secondary" id="localFilesBtn">📁 С устройства</button>
+      </div>
+      <input type="file" id="filePicker" multiple accept="image/*,video/*" class="hidden" />
+
+      <div class="status-line" id="syncStatus">
+        Загружает всю очередь из Telegram пачками по 100 без лимита. Повторы медиа исключены.
+      </div>
+    </div>
+
+    <!-- 2. MODE -->
+    <div class="card">
+      <div class="card-title"><span>2. Режим игры</span></div>
+      <div class="mode-grid">
+        <button type="button" class="mode-btn active" data-mode="classic">
+          <strong>01. Классика</strong>
+          <span>Поток слайдов с блокировкой по скорости</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="cards">
+          <strong>02. Слепой пик</strong>
+          <span>Выбор из 2–4 заблюренных карточек</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="board">
+          <strong>03. Гонка до 100 🎲</strong>
+          <span>Броски кубика, особые клетки и финиш на 100</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 3. DECK & MODE SPECIFIC SETTINGS -->
+    <div class="card">
+      <div class="card-title"><span>3. Параметры дистанции и правил</span></div>
+
+      <div id="classicLimitBlock">
+        <div class="slider-header">
+          <span>Количество слайдов в сессии</span>
+          <span class="slider-val" id="slideLimitVal">10</span>
+        </div>
+        <div class="pills" id="slideLimitPills">
+          <button type="button" class="pill" data-val="5">5</button>
+          <button type="button" class="pill active" data-val="10">10</button>
+          <button type="button" class="pill" data-val="20">20</button>
+          <button type="button" class="pill" data-val="35">35</button>
+          <button type="button" class="pill" data-val="9999">Все</button>
+        </div>
+
+        <div class="toggle-row" style="margin-top: 12px;">
+          <div>
+            <span>🎰 Случайный барабан событий</span>
+            <span class="toggle-sub">Рандомно вылетает перед слайдами (турбо, слоумо, разгон, замри, туман, перемотка, джекпот, ×2, подмена)</span>
+          </div>
+          <input type="checkbox" id="classicWheelToggle" checked />
+        </div>
+      </div>
+
+      <div id="cardsConfigBlock" class="hidden">
+        <div class="slider-block">
+          <div class="slider-header">
+            <span>Карточек на выбор в раунде</span>
+            <span class="slider-val" id="cardsCountVal">3</span>
+          </div>
+          <div class="pills" id="cardsCountPills">
+            <button type="button" class="pill" data-val="2">2 карты</button>
+            <button type="button" class="pill active" data-val="3">3 карты</button>
+            <button type="button" class="pill" data-val="4">4 карты</button>
+            <button type="button" class="pill" data-val="0">Рандом 2–4</button>
+          </div>
+        </div>
+
+        <div class="slider-block">
+          <div class="slider-header">
+            <span>Количество раундов</span>
+            <span class="slider-val" id="roundsVal">8</span>
+          </div>
+          <input type="range" id="roundsRange" min="2" max="30" value="8" />
+        </div>
+      </div>
+
+      <div id="boardConfigBlock" class="hidden">
+        <div class="slider-block">
+          <div class="slider-header"><span>Когда бросать кубик?</span></div>
+          <div class="pills" id="diceTimingPills">
+            <button type="button" class="pill active" data-timing="during">⚡ Сразу во время слайда (перенос после ударов)</button>
+            <button type="button" class="pill" data-timing="after">🎲 После окончания ударов</button>
+          </div>
+        </div>
+
+        <div class="legend-box">
+          <div style="font-weight:800; color:var(--text); margin-bottom:6px;">Обозначения клеток трека (1–100):</div>
+          <div class="legend-item">
+            <span class="legend-tag tag-trap">⚠️ ЛОВУШКА</span>
+            <span>Каждая ~5-я клетка на треке (и единица на кубике) — отбрасывает назад на 3–7 клеток.</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-tag tag-boost">🚀 УСКОРИТЕЛЬ</span>
+            <span>Бонусные клетки по всему полю — рывок вперёд на +3…+6 клеток.</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-tag tag-safe">🛡 ЧЕКПОИНТ</span>
+            <span>Клетки 25, 50, 75 — безопасные рубежи, ниже которых не отбрасывает.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Almost button config for Classic & Cards -->
+      <div id="almostConfigBlock" style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+        <div class="slider-header">
+          <span>Нажатий «Почти всё» для открытия Финиша</span>
+          <span class="slider-val"><span id="almostMinVal">2</span> – <span id="almostMaxVal">5</span> раз</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <input type="range" id="almostMinRange" min="1" max="8" value="2" />
+          <input type="range" id="almostMaxRange" min="1" max="10" value="5" />
+        </div>
+        <span class="toggle-sub">Выбирается случайно из интервала. Каждое нажатие даёт паузу отдыха 10–15 сек.</span>
+      </div>
+    </div>
+
+    <!-- 4. SPEEDS (1-10) & SMART BEATS -->
+    <div class="card">
+      <div class="card-title"><span>4. Скорости (1–10) и баланс ударов</span></div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>Мин. скорость: <strong class="slider-val" id="minSpeedVal">2</strong> / 10</span>
+          <button type="button" class="btn-secondary btn-sm test-speed-btn" data-target="minSpeedRange">▶ Тест</button>
+        </div>
+        <input type="range" id="minSpeedRange" min="1" max="10" value="2" />
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>Макс. скорость: <strong class="slider-val" id="maxSpeedVal">7</strong> / 10</span>
+          <button type="button" class="btn-secondary btn-sm test-speed-btn" data-target="maxSpeedRange">▶ Тест</button>
+        </div>
+        <input type="range" id="maxSpeedRange" min="1" max="10" value="7" />
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>Скорость на ФИНИШЕ: <strong class="slider-val" id="finishSpeedVal">10</strong> / 10</span>
+          <button type="button" class="btn-secondary btn-sm test-speed-btn" data-target="finishSpeedRange">▶ Тест</button>
+        </div>
+        <input type="range" id="finishSpeedRange" min="5" max="10" value="10" />
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>Базовый разброс ударов (на 1 скорости)</span>
+          <span class="slider-val"><span id="minBeatsVal">8</span> – <span id="maxBeatsVal">16</span></span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <input type="range" id="minBeatsRange" min="4" max="32" value="8" />
+          <input type="range" id="maxBeatsRange" min="6" max="48" value="16" />
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>Авто-баланс ударов от скорости</span>
+          <span class="toggle-sub" id="balanceHint">На 10 скорости рандомно выпадет ~26–52 удара</span>
+        </div>
+        <input type="checkbox" id="smartBalanceToggle" checked />
+      </div>
+
+      <div class="slider-block" style="margin-top: 10px;">
+        <div class="slider-header">
+          <span>Ударов на ФИНИШЕ</span>
+          <span class="slider-val" id="finishBeatsVal">36</span>
+        </div>
+        <input type="range" id="finishBeatsRange" min="12" max="120" value="36" />
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header"><span>Стиль финиша</span></div>
+        <div class="pills" id="finishStylePills">
+          <button type="button" class="pill active" data-fstyle="reveal">✨ Плавное проявление (блюр → чётко)</button>
+          <button type="button" class="pill" data-fstyle="choice">🃏 Слепой выбор (2–6 карт)</button>
+        </div>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header"><span>Тембр метронома</span></div>
+        <div class="pills" id="soundPills">
+          <button type="button" class="pill active" data-sound="click">Клик</button>
+          <button type="button" class="pill" data-sound="wood">Дерево</button>
+          <button type="button" class="pill" data-sound="synth">Синт</button>
+          <button type="button" class="pill" data-sound="kick">Бас</button>
+        </div>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <span>Не повторять медиа между сессиями</span>
+          <span class="toggle-sub" id="seenPoolHint">Пока не закончится вся колода</span>
+        </div>
+        <input type="checkbox" id="noRepeatToggle" checked />
+      </div>
+
+      <div class="toggle-row">
+        <span>Режим интриги (скрыть счётчик ударов)</span>
+        <input type="checkbox" id="mysteryToggle" />
+      </div>
+
+      <div class="toggle-row">
+        <span>Автопереход сразу после последнего удара</span>
+        <input type="checkbox" id="autoNextToggle" checked />
+      </div>
+    </div>
+
+    <div class="btn-row" style="flex-direction: column; gap: 10px;">
+      <button type="button" class="btn-primary btn-full" id="startBtn">⚡ ЗАПУСТИТЬ НА МОЕЙ БАЗЕ</button>
+      <button type="button" class="btn-demo btn-full" id="startDemoBtn">🎮 ИГРАТЬ НА ДЕМО-КОЛОДЕ (БЕЗ ТГ)</button>
+    </div>
+  </div>
+
+  <!-- PLAYER SCREEN -->
+  <div id="playerScreen">
+    <div class="player-top">
+      <div class="player-stats">
+        <span id="stepCounter">1 / 10</span>
+        <span class="speed-chip" id="speedBadgeTop">СКР 5/10</span>
+        <span class="wheel-chip" id="wheelActiveChip"></span>
+        <span class="overdrive-tag">ФИНИШ</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn-secondary btn-sm" id="videoMuteBtn">🔇 Видео</button>
+        <button type="button" class="btn-secondary btn-sm" id="exitPlayerBtn">✕ Выход</button>
+      </div>
+    </div>
+
+    <!-- BOARD TRACK BAR (Mode 3) -->
+    <div class="board-bar" id="boardBar">
+      <div class="board-meta">
+        <span id="boardPosLabel">Клетка: 1 / 100</span>
+        <span class="board-cell-badge" id="boardCellTypeLabel">Старт</span>
+      </div>
+      <div class="board-track">
+        <div class="board-fill" id="boardFill"></div>
+      </div>
+    </div>
+
+    <!-- QUEUED DICE BANNER (when rolled during slide) -->
+    <div class="queued-dice-banner" id="queuedDiceBanner"></div>
+
+    <div class="stage">
+      <div class="media-box" id="mediaBox"></div>
+      <div class="cards-grid hidden" id="cardsGrid"></div>
+
+      <!-- WHEEL / DRUM OVERLAY -->
+      <div class="wheel-overlay" id="wheelOverlay">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.12em;color:var(--warn);">🎰 СЛУЧАЙНЫЙ БАРАБАН</div>
+        <div class="wheel-drum-window">
+          <div class="wheel-pointer-bar"></div>
+          <div class="wheel-reel" id="wheelReel"></div>
+        </div>
+        <div class="wheel-desc-box" id="wheelDescBox">Нажми кнопку, чтобы крутануть барабан перед слайдом!</div>
+        <button type="button" class="btn-warn" id="spinWheelBtn" style="width:100%;max-width:380px;padding:14px;font-size:15px;">🎰 КРУТИТЬ БАРАБАН</button>
+      </div>
+
+      <!-- FREEZE OVERLAY -->
+      <div class="freeze-overlay" id="freezeOverlay">
+        <div style="font-size:15px;font-weight:900;letter-spacing:0.14em;color:#fff;">🧊 ЗАМРИ!</div>
+        <div class="freeze-timer" id="freezeTimerText">5</div>
+        <div style="font-size:16px;font-weight:800;color:#fff;max-width:280px;">СТОП — НЕ ДВИГАТЬСЯ!</div>
+      </div>
+
+      <!-- DICE DISPLAY (Single bottom button triggers roll) -->
+      <div class="dice-overlay" id="diceOverlay">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;color:var(--muted);">ХОД В ГОНКЕ ДО 100</div>
+        <div class="dice-cube" id="diceCube">🎲</div>
+        <div class="dice-steps-badge" id="diceStepsBadge">+0 шагов</div>
+        <div class="dice-event-text" id="diceEventText">Нажми кнопку «🎲 Бросить» внизу, чтобы сделать ход</div>
+        <div class="dice-next-cells" id="diceNextCells">Впереди: ...</div>
+      </div>
+
+      <!-- REST PAUSE OVERLAY -->
+      <div class="rest-overlay" id="restOverlay">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.1em;color:var(--warn);">ПАУЗА ОТДЫХА</div>
+        <div class="rest-timer" id="restTimerText">12</div>
+        <div style="font-size:13px;color:var(--muted);max-width:280px;" id="restSubText">Переведи дух, ритм продолжит через несколько секунд...</div>
+        <button type="button" class="btn-secondary btn-sm" id="skipRestBtn">Продолжить сейчас ➔</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="metro-bar">
+        <div class="pulse-wrap">
+          <div class="pulse-dot" id="pulseDot"></div>
+          <div class="metro-info" id="speedLabel">Скорость 5 / 10</div>
+        </div>
+        <div class="metro-info" id="beatsLabel">Удары: 0 / 16</div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="controls-grid" id="controlsGrid">
+        <button type="button" class="btn-almost" id="almostBtn">⚡ Почти всё (0/3)</button>
+        <button type="button" class="btn-finish" id="finishBtn" disabled>🔥 Финиш</button>
+        <button type="button" class="btn-next" id="nextBtn" disabled>🔒 Ждём ритм</button>
+        <button type="button" class="btn-dice-action hidden" id="rollDuringBtn">🎲 Бросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="endScreen">
+    <div class="end-box">
+      <h2>СЕССИЯ ЗАВЕРШЕНА</h2>
+      <p style="font-size: 13px; color: var(--muted);" id="endSubtitle">Все ритм-блоки пройдены.</p>
+      <div class="end-stats">
+        <div class="stat-cell">
+          <strong id="statSlides">0</strong>
+          <span>Слайдов / ходов</span>
+        </div>
+        <div class="stat-cell">
+          <strong id="statBeats">0</strong>
+          <span>Всего ударов</span>
+        </div>
+      </div>
+      <button type="button" class="btn-primary btn-full" id="restartBtn">Вернуться в настройки</button>
+    </div>
+  </div>
+
+  <script>
+    // Telegram WebApp Init (wrapped safely so sandboxed previews / offline never break JS)
+    let tg = null;
+    try {
+      tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) {
+        if (typeof tg.ready === 'function') tg.ready();
+        if (typeof tg.expand === 'function') tg.expand();
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+          const tagEl = document.getElementById('tgUserTag');
+          if (tagEl) tagEl.textContent = '@' + (tg.initDataUnsafe.user.username || tg.initDataUnsafe.user.first_name);
+        }
+      }
+    } catch (e) {
+      console.warn('Telegram WebApp init skipped:', e);
+    }
+
+    // Speed 1..10 -> BPM mapping
+    const SPEED_BPM = {
+      1: 65,
+      2: 82,
+      3: 100,
+      4: 120,
+      5: 142,
+      6: 165,
+      7: 192,
+      8: 222,
+      9: 256,
+      10: 295
+    };
+
+    function speedToBpm(lvl) {
+      return SPEED_BPM[Math.max(1, Math.min(10, lvl))] || 140;
+    }
+
+    // Cryptographically unbiased uniform integer in [min, max]
+    function fairRandInt(min, max) {
+      const lo = Math.min(min, max);
+      const hi = Math.max(min, max);
+      const range = hi - lo + 1;
+      if (range <= 1) return lo;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const array = new Uint32Array(1);
+        const maxValid = Math.floor(0x100000000 / range) * range;
+        let val;
+        do {
+          window.crypto.getRandomValues(array);
+          val = array[0];
+        } while (val >= maxValid);
+        return lo + (val % range);
+      }
+      return Math.floor(Math.random() * range) + lo;
+    }
+
+    // Storage keys
+    const STORAGE_KEY_MEDIA = 'rhythm_tg_media_v1';
+    const STORAGE_KEY_CFG = 'rhythm_tg_cfg_v45';
+    const STORAGE_KEY_SEEN = 'rhythm_tg_seen_v1';
+    const STORAGE_KEY_OFFSET = 'rhythm_tg_offset_v1';
+
+    let tgMediaPool = [];
+    let localMediaPool = [];
+    let seenMediaKeys = new Set();
+    let sessionDeck = [];
+    let sessionCursor = 0;
+
+    let mode = 'classic'; // 'classic' | 'cards' | 'board'
+    let slideLimit = 10;
+    let cardsCount = 3;
+    let diceTiming = 'during'; // 'during' | 'after'
+    let finishStyle = 'reveal'; // 'reveal' | 'choice'
+    let soundType = 'click';
+
+    let currentIndex = 0;
+    let totalSteps = 0;
+    let isOverdrive = false;
+    let videoMuted = true;
+
+    // Almost button state
+    let almostRequired = 3;
+    let almostCount = 0;
+    let restTimerId = null;
+    let freezeTimerId = null;
+
+    // Wheel (Drum) events for Classic Mode
+    const WHEEL_EVENTS = [
+      {
+        id: 'turbo',
+        icon: '⚡',
+        title: 'Турбо-ускорение (+3)',
+        desc: 'Скорость взлетает на +3 почти в потолок, но ударов выпадает меньше обычного!'
+      },
+      {
+        id: 'slowmo',
+        icon: '🐌',
+        title: 'Слоумо-контроль (1–2/10)',
+        desc: 'Максимально медленный вязкий темп на 12–16 ударов — проверка на выдержку!'
+      },
+      {
+        id: 'ramp',
+        icon: '📈',
+        title: 'Разгон по ходу слайда',
+        desc: 'Старт со скорости 2/10, каждые 4 удара темп ускоряется на +1 до самого конца!'
+      },
+      {
+        id: 'freeze',
+        icon: '🧊',
+        title: 'Замри (Freeze-пауза)',
+        desc: 'В случайный момент посреди слайда экран краснеет на 4–6 сек: «СТОП — НЕ ДВИГАТЬСЯ»!'
+      },
+      {
+        id: 'fog',
+        icon: '🌫',
+        title: 'Сквозь туман',
+        desc: 'Картинка или видео стартует в сильном блюре и проясняется только к последним 25% ударов!'
+      },
+      {
+        id: 'rewind',
+        icon: '🔄',
+        title: 'Реверс / Перемотка',
+        desc: 'Видео запускается в ускоренном темпе 1.5x или со случайного момента середины ролика!'
+      },
+      {
+        id: 'jackpot',
+        icon: '🍀',
+        title: 'Джекпот (+1 к «Почти всё»)',
+        desc: 'Автоматически засчитывает одно нажатие «Почти всё» без паузы отдыха!'
+      },
+      {
+        id: 'double',
+        icon: '💥',
+        title: 'Двойная ставка (×2)',
+        desc: 'Удары на этот слайд удваиваются, а сразу после него откроется слепой выбор из 3 карт!'
+      },
+      {
+        id: 'blind_swap',
+        icon: '🃏',
+        title: 'Слепая подмена',
+        desc: 'Вместо одного слайда вылетают 2 заблюренные карточки — выбери наугад, на какой крутить!'
+      }
+    ];
+
+    let isSpinningWheel = false;
+    let forceNextRound3Cards = false;
+
+    // Board Mode (1..100) state
+    let boardTrackItems = [];
+    let boardPos = 1;
+    let boardTraps = new Set();
+    let boardBoosts = new Set();
+    const BOARD_CHECKPOINTS = new Set([25, 50, 75]);
+    let boardMovesCount = 0;
+    let isRollingDice = false;
+    let queuedRollResult = null;
+
+    // Metronome state
+    let audioCtx = null;
+    let metroTimer = null;
+    let testTimer = null;
+    let currentSpeedLvl = 5;
+    let targetBeats = 16;
+    let currentBeat = 0;
+    let totalSessionBeats = 0;
+    let slideUnlocked = false;
+    let awaitingCardPick = false;
+
+    // DOM
+    const botTokenInput = document.getElementById('botTokenInput');
+    const chatIdInput = document.getElementById('chatIdInput');
+    const syncStatus = document.getElementById('syncStatus');
+    const dbBadge = document.getElementById('dbBadge');
+
+    function getMediaKey(item) {
+      if (!item) return '';
+      return item.unique_id || item.file_id || item.name || item.url;
+    }
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const val = window.localStorage ? localStorage.getItem(key) : null;
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, val) {
+      try {
+        if (window.localStorage) localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    function loadSavedState() {
+      try {
+        const cfg = JSON.parse(safeStorageGet(STORAGE_KEY_CFG, '{}'));
+        if (cfg && cfg.token) botTokenInput.value = cfg.token;
+        if (cfg && cfg.chatId) chatIdInput.value = cfg.chatId;
+
+        const savedMedia = JSON.parse(safeStorageGet(STORAGE_KEY_MEDIA, '[]'));
+        if (Array.isArray(savedMedia)) {
+          tgMediaPool = savedMedia.filter(item => item && typeof item === 'object' && (item.file_id || item.url));
+        }
+
+        const savedSeen = JSON.parse(safeStorageGet(STORAGE_KEY_SEEN, '[]'));
+        if (Array.isArray(savedSeen)) {
+          seenMediaKeys = new Set(savedSeen.filter(Boolean));
+        }
+      } catch (e) {
+        tgMediaPool = [];
+        seenMediaKeys = new Set();
+      }
+      updateDbBadge();
+      updateBalanceHint();
+    }
+
+    function saveConfig() {
+      safeStorageSet(STORAGE_KEY_CFG, JSON.stringify({
+        token: botTokenInput.value.trim(),
+        chatId: chatIdInput.value.trim()
+      }));
+    }
+
+    function saveSeenState() {
+      safeStorageSet(STORAGE_KEY_SEEN, JSON.stringify(Array.from(seenMediaKeys)));
+      updateDbBadge();
+    }
+
+    function markItemAsSeen(item) {
+      const k = getMediaKey(item);
+      if (k) {
+        seenMediaKeys.add(k);
+        saveSeenState();
+      }
+    }
+
+    function updateDbBadge() {
+      const total = tgMediaPool.length + localMediaPool.length;
+      const unseenCount = [...tgMediaPool, ...localMediaPool].filter(i => !seenMediaKeys.has(getMediaKey(i))).length;
+      dbBadge.textContent = `База: ${total} (новых: ${unseenCount})`;
+      const hintEl = document.getElementById('seenPoolHint');
+      if (hintEl) {
+        hintEl.textContent = total > 0
+          ? `Неповторяемых осталось: ${unseenCount} из ${total}`
+          : 'Пока не закончится вся колода';
+      }
+    }
+
+    function calcBalancedBeats(speedLvl, minBase, maxBase, useSmartBalance) {
+      const lo = Math.min(minBase, maxBase);
+      const hi = Math.max(minBase, maxBase);
+      if (!useSmartBalance) {
+        return fairRandInt(lo, hi);
+      }
+      const bpmRatio = speedToBpm(speedLvl) / speedToBpm(1);
+      const mult = 1 + (bpmRatio - 1) * 0.68;
+      const scaledMin = Math.max(4, Math.round(lo * mult));
+      const scaledMax = Math.max(scaledMin + 3, Math.round(hi * mult));
+      return fairRandInt(scaledMin, scaledMax);
+    }
+
+    function updateBalanceHint() {
+      const minB = parseInt(document.getElementById('minBeatsRange').value, 10);
+      const maxB = parseInt(document.getElementById('maxBeatsRange').value, 10);
+      const lo = Math.min(minB, maxB);
+      const hi = Math.max(minB, maxB);
+      const mult10 = 1 + ((speedToBpm(10) / speedToBpm(1)) - 1) * 0.68;
+      const s10Min = Math.round(lo * mult10);
+      const s10Max = Math.round(hi * mult10);
+      document.getElementById('balanceHint').textContent =
+        `На 1 скорости выпадет ${lo}–${hi} уд., а на 10 скорости — рандомно ${s10Min}–${s10Max} уд.`;
+    }
+
+    // Built-in Demo Deck Generator
+    function buildDemoDeck() {
+      const palettes = [
+        ['#00f0ff', '#0a192f', 'NEON PULSE // 01'],
+        ['#ff2a5f', '#1f0812', 'CRIMSON BEAT // 02'],
+        ['#ffb800', '#1f1605', 'SOLAR FLARE // 03'],
+        ['#00e676', '#061f12', 'CYBER MATRIX // 04'],
+        ['#b388ff', '#160b2e', 'VOID ECHO // 05'],
+        ['#ff6e40', '#240e07', 'EMBER WAVE // 06'],
+        ['#18ffff', '#042024', 'ARCTIC SYNC // 07'],
+        ['#ff4081', '#260814', 'HYPER DRIVE // 08'],
+        ['#69f0ae', '#072115', 'PHANTOM GRID // 09'],
+        ['#ffd740', '#241c05', 'GOLD RUSH // 10'],
+        ['#40c4ff', '#071b29', 'DEEP HORIZON // 11'],
+        ['#ea80fc', '#1f0924', 'PRISM SHIFT // 12']
+      ];
+      return palettes.map(([c1, c2, title], i) => {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+          <defs>
+            <linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c2}"/>
+              <stop offset="100%" stop-color="#050608"/>
+            </linearGradient>
+          </defs>
+          <rect width="800" height="1000" fill="url(#g${i})"/>
+          <circle cx="400" cy="450" r="${150 + (i % 4) * 35}" fill="none" stroke="${c1}" stroke-width="4" opacity="0.7"/>
+          <circle cx="400" cy="450" r="${80 + (i % 3) * 25}" fill="${c1}" opacity="0.16"/>
+          <polygon points="400,250 570,550 230,550" fill="none" stroke="${c1}" stroke-width="3" opacity="0.5"/>
+          <text x="400" y="760" fill="${c1}" font-family="monospace" font-size="34" font-weight="bold" text-anchor="middle" letter-spacing="4">${title}</text>
+          <text x="400" y="810" fill="#848da3" font-family="monospace" font-size="20" text-anchor="middle">DEMO VISUAL CARD #${i + 1}</text>
+        </svg>`;
+        return {
+          url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+          unique_id: 'demo_' + i,
+          type: 'image',
+          isDemo: true
+        };
+      });
+    }
+
+    // Audio Engine
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTick(isAccent = false, type = soundType) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (type === 'click') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(isAccent ? 1400 : 950, now);
+        gain.gain.setValueAtTime(isAccent ? 0.35 : 0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      } else if (type === 'wood') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isAccent ? 880 : 620, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.06);
+        gain.gain.setValueAtTime(0.4, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      } else if (type === 'synth') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(isAccent ? 660 : 440, now);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      } else if (type === 'kick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isAccent ? 160 : 120, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.11);
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      }
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    // Test Speed Buttons
+    document.querySelectorAll('.test-speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (testTimer) {
+          clearInterval(testTimer);
+          testTimer = null;
+          document.querySelectorAll('.test-speed-btn').forEach(b => b.textContent = '▶ Тест');
+          return;
+        }
+        const lvl = parseInt(document.getElementById(btn.dataset.target).value, 10);
+        const interval = 60000 / speedToBpm(lvl);
+        let count = 0;
+        btn.textContent = '⏹ Стоп';
+        playTick(true);
+        testTimer = setInterval(() => {
+          count++;
+          playTick(count % 4 === 0);
+          if (count >= 7) {
+            clearInterval(testTimer);
+            testTimer = null;
+            btn.textContent = '▶ Тест';
+          }
+        }, interval);
+      });
+    });
+
+    // Telegram Sync Logic with Offset Pagination
+    function extractMediaFromMessage(msg) {
+      if (!msg) return null;
+      if (msg.photo && msg.photo.length) {
+        const p = msg.photo[msg.photo.length - 1];
+        return { file_id: p.file_id, unique_id: p.file_unique_id, type: 'image' };
+      }
+      if (msg.animation) {
+        return { file_id: msg.animation.file_id, unique_id: msg.animation.file_unique_id, type: 'video' };
+      }
+      if (msg.video) {
+        return { file_id: msg.video.file_id, unique_id: msg.video.file_unique_id, type: 'video' };
+      }
+      if (msg.video_note) {
+        return { file_id: msg.video_note.file_id, unique_id: msg.video_note.file_unique_id, type: 'video' };
+      }
+      if (msg.document && msg.document.mime_type) {
+        if (msg.document.mime_type.startsWith('image/')) {
+          return { file_id: msg.document.file_id, unique_id: msg.document.file_unique_id, type: 'image' };
+        }
+        if (msg.document.mime_type.startsWith('video/')) {
+          return { file_id: msg.document.file_id, unique_id: msg.document.file_unique_id, type: 'video' };
+        }
+      }
+      return null;
+    }
+
+    document.getElementById('syncTgBtn').addEventListener('click', async () => {
+      const token = botTokenInput.value.trim();
+      const filterChatId = chatIdInput.value.trim();
+      if (!token) {
+        syncStatus.className = 'status-line err';
+        syncStatus.textContent = 'Вставь токен бота от @BotFather.';
+        return;
+      }
+      saveConfig();
+      const syncBtn = document.getElementById('syncTgBtn');
+      syncBtn.disabled = true;
+      syncStatus.className = 'status-line';
+      syncStatus.textContent = 'Проверяю токен бота...';
+
+      try {
+        const meRes = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+        const meData = await meRes.json();
+        if (!meData.ok) {
+          throw new Error(meData.description || 'Неверный токен бота');
+        }
+        const botName = meData.result.username ? `@${meData.result.username}` : meData.result.first_name;
+
+        const existingIds = new Set(tgMediaPool.map(m => m.unique_id));
+        let added = 0;
+        let page = 0;
+        let nextOffset = parseInt(safeStorageGet(STORAGE_KEY_OFFSET, '0'), 10) || 0;
+
+        while (page < 40) {
+          page++;
+          syncStatus.textContent = `Бот ${botName}: загружаю пачку #${page} (найдено новых: ${added})...`;
+          const url = `https://api.telegram.org/bot${token}/getUpdates?limit=100` + (nextOffset ? `&offset=${nextOffset}` : '');
+          const res = await fetch(url);
+          const data = await res.json();
+          if (!data.ok) {
+            throw new Error(data.description || 'Ошибка получения обновлений');
+          }
+
+          const updates = data.result || [];
+          if (updates.length === 0) break;
+
+          let maxUpdateId = nextOffset;
+          for (const upd of updates) {
+            if (upd.update_id >= maxUpdateId) {
+              maxUpdateId = upd.update_id + 1;
+            }
+            const msg = upd.message || upd.channel_post || upd.edited_message || upd.edited_channel_post;
+            if (!msg) continue;
+            if (filterChatId && String(msg.chat.id) !== filterChatId) continue;
+
+            const media = extractMediaFromMessage(msg);
+            if (media && !existingIds.has(media.unique_id)) {
+              existingIds.add(media.unique_id);
+              tgMediaPool.push(media);
+              added++;
+            }
+          }
+
+          nextOffset = maxUpdateId;
+          safeStorageSet(STORAGE_KEY_OFFSET, String(nextOffset));
+
+          if (updates.length < 100) break;
+        }
+
+        safeStorageSet(STORAGE_KEY_MEDIA, JSON.stringify(tgMediaPool));
+        updateDbBadge();
+        syncStatus.className = 'status-line ok';
+        syncStatus.textContent = `Готово (${botName})! Добавлено новых: ${added}. Всего в базе ТГ: ${tgMediaPool.length}.`;
+      } catch (err) {
+        syncStatus.className = 'status-line err';
+        syncStatus.textContent = 'Ошибка Telegram API: ' + err.message;
+      } finally {
+        syncBtn.disabled = false;
+      }
+    });
+
+    // Local files fallback
+    document.getElementById('localFilesBtn').addEventListener('click', () => {
+      document.getElementById('filePicker').click();
+    });
+
+    document.getElementById('filePicker').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      const existingNames = new Set(localMediaPool.map(x => x.unique_id));
+      let added = 0;
+      for (const f of files) {
+        const uid = `local_${f.name}_${f.size}`;
+        if (existingNames.has(uid)) continue;
+        existingNames.add(uid);
+        const type = f.type.startsWith('video/') ? 'video' : 'image';
+        localMediaPool.push({
+          url: URL.createObjectURL(f),
+          unique_id: uid,
+          type,
+          name: f.name
+        });
+        added++;
+      }
+      updateDbBadge();
+      syncStatus.className = 'status-line ok';
+      syncStatus.textContent = `Добавлено уникальных локальных файлов: ${added}.`;
+    });
+
+    // Mode Selection
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        mode = btn.dataset.mode;
+        document.getElementById('classicLimitBlock').classList.toggle('hidden', mode !== 'classic');
+        document.getElementById('cardsConfigBlock').classList.toggle('hidden', mode !== 'cards');
+        document.getElementById('boardConfigBlock').classList.toggle('hidden', mode !== 'board');
+        document.getElementById('almostConfigBlock').classList.toggle('hidden', mode === 'board');
+      });
+    });
+
+    document.querySelectorAll('#slideLimitPills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#slideLimitPills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        slideLimit = parseInt(p.dataset.val, 10);
+        document.getElementById('slideLimitVal').textContent = slideLimit === 9999 ? 'Все' : slideLimit;
+      });
+    });
+
+    document.querySelectorAll('#cardsCountPills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#cardsCountPills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        cardsCount = parseInt(p.dataset.val, 10);
+        document.getElementById('cardsCountVal').textContent = cardsCount === 0 ? '2–4' : cardsCount;
+      });
+    });
+
+    document.querySelectorAll('#diceTimingPills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#diceTimingPills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        diceTiming = p.dataset.timing;
+      });
+    });
+
+    document.querySelectorAll('#finishStylePills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#finishStylePills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        finishStyle = p.dataset.fstyle;
+      });
+    });
+
+    document.querySelectorAll('#soundPills .pill').forEach(p => {
+      p.addEventListener('click', () => {
+        document.querySelectorAll('#soundPills .pill').forEach(x => x.classList.remove('active'));
+        p.classList.add('active');
+        soundType = p.dataset.sound;
+        playTick(true);
+      });
+    });
+
+    function bindRange(id, labelId, onChange) {
+      const el = document.getElementById(id);
+      const lbl = document.getElementById(labelId);
+      el.addEventListener('input', () => {
+        lbl.textContent = el.value;
+        if (onChange) onChange();
+      });
+    }
+    bindRange('roundsRange', 'roundsVal');
+    bindRange('almostMinRange', 'almostMinVal');
+    bindRange('almostMaxRange', 'almostMaxVal');
+    bindRange('minSpeedRange', 'minSpeedVal');
+    bindRange('maxSpeedRange', 'maxSpeedVal');
+    bindRange('finishSpeedRange', 'finishSpeedVal');
+    bindRange('minBeatsRange', 'minBeatsVal', updateBalanceHint);
+    bindRange('maxBeatsRange', 'maxBeatsVal', updateBalanceHint);
+    bindRange('finishBeatsRange', 'finishBeatsVal');
+
+    // Batch-resolve fresh Telegram file URLs
+    async function fetchSingleTgUrl(fileId, token) {
+      const res = await fetch(`https://api.telegram.org/bot${token}/getFile?file_id=${fileId}`);
+      const data = await res.json();
+      if (data.ok && data.result && data.result.file_path) {
+        return `https://api.telegram.org/file/bot${token}/${data.result.file_path}`;
+      }
+      return null;
+    }
+
+    async function resolveSessionMedia(rawItems) {
+      const token = botTokenInput.value.trim();
+      const resolved = [];
+      const batchSize = 8;
+
+      for (let i = 0; i < rawItems.length; i += batchSize) {
+        const chunk = rawItems.slice(i, i + batchSize);
+        const results = await Promise.all(chunk.map(async (item) => {
+          if (item.url) return item;
+          try {
+            const url = await fetchSingleTgUrl(item.file_id, token);
+            if (url) {
+              return {
+                url,
+                type: item.type,
+                file_id: item.file_id,
+                unique_id: item.unique_id
+              };
+            }
+          } catch (e) {}
+          return null;
+        }));
+        for (const r of results) {
+          if (r) resolved.push(r);
+        }
+      }
+      return resolved;
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = fairRandInt(0, i);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function selectUniquePoolItems(combined, neededCount, avoidCrossSessionRepeats) {
+      if (!avoidCrossSessionRepeats) {
+        return shuffle(combined).slice(0, neededCount);
+      }
+
+      let unseen = combined.filter(item => !seenMediaKeys.has(getMediaKey(item)));
+      if (unseen.length === 0) {
+        seenMediaKeys.clear();
+        saveSeenState();
+        unseen = [...combined];
+      }
+
+      const picked = shuffle(unseen).slice(0, neededCount);
+      if (picked.length < neededCount && combined.length > picked.length) {
+        const pickedKeys = new Set(picked.map(getMediaKey));
+        const remainder = shuffle(combined.filter(i => !pickedKeys.has(getMediaKey(i))));
+        picked.push(...remainder.slice(0, neededCount - picked.length));
+      }
+      return picked;
+    }
+
+    function drawNextUniqueSessionItem() {
+      if (sessionDeck.length === 0) return null;
+      if (sessionCursor >= sessionDeck.length) {
+        sessionDeck = shuffle(sessionDeck);
+        sessionCursor = 0;
+      }
+      const item = sessionDeck[sessionCursor];
+      sessionCursor++;
+      return item;
+    }
+
+    // Launch Session (User DB or Demo Deck)
+    async function launchSession(useDemo = false) {
+      const combined = useDemo ? buildDemoDeck() : [...tgMediaPool, ...localMediaPool];
+      if (combined.length === 0) {
+        alert('База пуста! Синхронизируй медиа из Telegram, выбери файлы или нажми «🎮 ИГРАТЬ НА ДЕМО-КОЛОДЕ».');
+        return;
+      }
+
+      const startBtn = document.getElementById('startBtn');
+      const demoBtn = document.getElementById('startDemoBtn');
+      startBtn.disabled = true;
+      demoBtn.disabled = true;
+      if (!useDemo) startBtn.textContent = '⏳ Подготавливаю уникальные слайды...';
+
+      let neededCount = 24;
+      if (mode === 'classic') {
+        neededCount = Math.min(slideLimit * 2 + 8, combined.length);
+      } else if (mode === 'cards') {
+        const rounds = parseInt(document.getElementById('roundsRange').value, 10);
+        neededCount = Math.min(rounds * 4 + 6, combined.length);
+      } else {
+        neededCount = Math.min(60, combined.length);
+      }
+
+      const avoidRepeats = !useDemo && document.getElementById('noRepeatToggle').checked;
+      const sampled = selectUniquePoolItems(combined, neededCount, avoidRepeats);
+      sessionDeck = await resolveSessionMedia(sampled);
+      sessionCursor = 0;
+
+      startBtn.disabled = false;
+      demoBtn.disabled = false;
+      startBtn.textContent = '⚡ ЗАПУСТИТЬ НА МОЕЙ БАЗЕ';
+
+      if (sessionDeck.length === 0) {
+        alert('Не удалось получить ссылки на файлы из Telegram. Проверь токен и интернет.');
+        return;
+      }
+
+      ensureAudio();
+      currentIndex = 0;
+      isOverdrive = false;
+      totalSessionBeats = 0;
+      queuedRollResult = null;
+      isRollingDice = false;
+      isSpinningWheel = false;
+      forceNextRound3Cards = false;
+
+      // Setup "Almost" button logic
+      const aMin = parseInt(document.getElementById('almostMinRange').value, 10);
+      const aMax = parseInt(document.getElementById('almostMaxRange').value, 10);
+      almostRequired = fairRandInt(aMin, aMax);
+      almostCount = 0;
+
+      const almostBtn = document.getElementById('almostBtn');
+      const finishBtn = document.getElementById('finishBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const rollDuringBtn = document.getElementById('rollDuringBtn');
+      const controlsGrid = document.getElementById('controlsGrid');
+
+      almostBtn.classList.remove('unlocked');
+
+      if (mode === 'board') {
+        controlsGrid.classList.add('two-cols');
+        almostBtn.textContent = '⏸ Почти всё (отдых)';
+        finishBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        rollDuringBtn.classList.remove('hidden');
+        delete rollDuringBtn.dataset.finishReady;
+        rollDuringBtn.disabled = false;
+        rollDuringBtn.textContent = '🎲 Бросить';
+      } else {
+        controlsGrid.classList.remove('two-cols');
+        almostBtn.textContent = `⚡ Почти всё (0/${almostRequired})`;
+        finishBtn.classList.remove('hidden');
+        finishBtn.disabled = true;
+        nextBtn.classList.remove('hidden');
+        rollDuringBtn.classList.add('hidden');
+      }
+
+      document.getElementById('wheelActiveChip').classList.remove('visible');
+      document.getElementById('wheelOverlay').classList.remove('visible');
+      document.getElementById('freezeOverlay').classList.remove('visible');
+      document.getElementById('queuedDiceBanner').classList.remove('visible');
+      document.getElementById('restOverlay').classList.remove('visible');
+      document.getElementById('playerScreen').classList.remove('overdrive');
+      document.getElementById('boardBar').classList.toggle('visible', mode === 'board');
+      document.getElementById('playerScreen').style.display = 'flex';
+
+      if (mode === 'board') {
+        initBoardMode();
+      } else {
+        totalSteps = mode === 'classic'
+          ? Math.min(slideLimit, sessionDeck.length)
+          : parseInt(document.getElementById('roundsRange').value, 10);
+        runStep();
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => launchSession(false));
+    document.getElementById('startDemoBtn').addEventListener('click', () => launchSession(true));
+
+    function stopMetronome() {
+      if (metroTimer) {
+        clearInterval(metroTimer);
+        metroTimer = null;
+      }
+    }
+
+    function clearFreezePause() {
+      if (freezeTimerId) {
+        clearInterval(freezeTimerId);
+        freezeTimerId = null;
+      }
+      document.getElementById('freezeOverlay').classList.remove('visible');
+    }
+
+    function createMediaElement(item, muted = true, recordSeen = true, videoMods = {}) {
+      if (!item) {
+        item = buildDemoDeck()[0];
+      }
+      if (recordSeen && !item.isDemo) {
+        markItemAsSeen(item);
+      }
+
+      const token = botTokenInput.value.trim();
+      const handleExpiredUrl = async (el) => {
+        if (!item.file_id || !token || el.dataset.refreshed) return;
+        el.dataset.refreshed = '1';
+        try {
+          const freshUrl = await fetchSingleTgUrl(item.file_id, token);
+          if (freshUrl) {
+            item.url = freshUrl;
+            el.src = freshUrl;
+          }
+        } catch (e) {}
+      };
+
+      if (item.type === 'video') {
+        const v = document.createElement('video');
+        v.src = item.url;
+        v.autoplay = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.muted = muted;
+        v.onerror = () => handleExpiredUrl(v);
+        if (videoMods.rewindMode) {
+          v.addEventListener('loadedmetadata', () => {
+            if (videoMods.rewindAction === 'fast') {
+              v.playbackRate = 1.5;
+            } else if (v.duration && isFinite(v.duration) && v.duration > 2) {
+              v.currentTime = v.duration * (0.35 + Math.random() * 0.35);
+            }
+          }, { once: true });
+        }
+        return v;
+      } else {
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.onerror = () => handleExpiredUrl(img);
+        return img;
+      }
+    }
+
+    // === CLASSIC WHEEL (DRUM) LOGIC ===
+    function buildWheelReel() {
+      const reel = document.getElementById('wheelReel');
+      reel.innerHTML = '';
+      // Repeat events 6 times for smooth long spin
+      for (let loop = 0; loop < 6; loop++) {
+        WHEEL_EVENTS.forEach(ev => {
+          const slot = document.createElement('div');
+          slot.className = 'wheel-slot';
+          slot.textContent = `${ev.icon} ${ev.title}`;
+          reel.appendChild(slot);
+        });
+      }
+      reel.style.transition = 'none';
+      reel.style.transform = 'translateY(0px)';
+    }
+
+    function openWheelPrompt() {
+      stopMetronome();
+      isSpinningWheel = false;
+      buildWheelReel();
+
+      const overlay = document.getElementById('wheelOverlay');
+      const descBox = document.getElementById('wheelDescBox');
+      const spinBtn = document.getElementById('spinWheelBtn');
+
+      descBox.textContent = 'Нажми «🎰 КРУТИТЬ БАРАБАН», чтобы определить модификатор этого слайда!';
+      spinBtn.disabled = false;
+      spinBtn.textContent = '🎰 КРУТИТЬ БАРАБАН';
+      overlay.classList.add('visible');
+    }
+
+    document.getElementById('spinWheelBtn').addEventListener('click', () => {
+      if (isSpinningWheel) return;
+      isSpinningWheel = true;
+      ensureAudio();
+
+      const spinBtn = document.getElementById('spinWheelBtn');
+      const reel = document.getElementById('wheelReel');
+      const descBox = document.getElementById('wheelDescBox');
+      spinBtn.disabled = true;
+      spinBtn.textContent = 'Крутится...';
+
+      const chosenIndex = fairRandInt(0, WHEEL_EVENTS.length - 1);
+      const chosenEvent = WHEEL_EVENTS[chosenIndex];
+
+      // Target slot in loop #4 (index = 4 * 9 + chosenIndex). Window height = 186px, slot = 62px -> center slot offset = 62px
+      const targetSlotIndex = 4 * WHEEL_EVENTS.length + chosenIndex;
+      const targetY = targetSlotIndex * 62 - 62;
+
+      let tickCount = 0;
+      const tickSoundTimer = setInterval(() => {
+        tickCount++;
+        playTick(tickCount % 3 === 0, 'wood');
+      }, 95);
+
+      requestAnimationFrame(() => {
+        reel.style.transition = 'transform 2.4s cubic-bezier(0.14, 0.88, 0.24, 1)';
+        reel.style.transform = `translateY(-${targetY}px)`;
+      });
+
+      setTimeout(() => {
+        clearInterval(tickSoundTimer);
+        playTick(true, 'synth');
+        descBox.innerHTML = `<strong style="color:var(--accent);">${chosenEvent.icon} ${chosenEvent.title}:</strong>&nbsp;${chosenEvent.desc}`;
+        spinBtn.textContent = 'Применяю...';
+
+        setTimeout(() => {
+          document.getElementById('wheelOverlay').classList.remove('visible');
+          isSpinningWheel = false;
+          applyWheelEventAndStartSlide(chosenEvent);
+        }, 1250);
+      }, 2480);
+    });
+
+    function applyWheelEventAndStartSlide(ev) {
+      const wheelChip = document.getElementById('wheelActiveChip');
+      wheelChip.textContent = `${ev.icon} ${ev.title}`;
+      wheelChip.classList.add('visible');
+
+      const mediaBox = document.getElementById('mediaBox');
+      const cardsGrid = document.getElementById('cardsGrid');
+      const minSpd = parseInt(document.getElementById('minSpeedRange').value, 10);
+      const maxSpd = parseInt(document.getElementById('maxSpeedRange').value, 10);
+      const minBeats = parseInt(document.getElementById('minBeatsRange').value, 10);
+      const maxBeats = parseInt(document.getElementById('maxBeatsRange').value, 10);
+      const useSmartBalance = document.getElementById('smartBalanceToggle').checked;
+
+      // Jackpot: +1 to Almost counter immediately without rest pause
+      if (ev.id === 'jackpot') {
+        almostCount++;
+        const almostBtn = document.getElementById('almostBtn');
+        const finishBtn = document.getElementById('finishBtn');
+        if (almostCount >= almostRequired) {
+          almostBtn.classList.add('unlocked');
+          almostBtn.textContent = `🔥 Финиш открыт (${almostCount}/${almostRequired})`;
+          finishBtn.disabled = false;
+        } else {
+          almostBtn.textContent = `⚡ Почти всё (${almostCount}/${almostRequired})`;
+        }
+        cardsGrid.classList.add('hidden');
+        mediaBox.classList.remove('hidden');
+        mediaBox.innerHTML = '';
+        mediaBox.appendChild(createMediaElement(drawNextUniqueSessionItem(), videoMuted, true));
+        startSlideMetronome();
+        return;
+      }
+
+      // Blind Swap: 2 blurred cards to pick from
+      if (ev.id === 'blind_swap') {
+        awaitingCardPick = true;
+        mediaBox.classList.add('hidden');
+        cardsGrid.classList.remove('hidden');
+        cardsGrid.classList.remove('cols-3');
+        cardsGrid.innerHTML = '';
+
+        const choices = [drawNextUniqueSessionItem(), drawNextUniqueSessionItem()];
+        document.getElementById('speedLabel').textContent = 'СЛЕПАЯ ПОДМЕНА';
+        document.getElementById('beatsLabel').textContent = 'Выбери 1 из 2 карт';
+        document.getElementById('progressFill').style.width = '0%';
+
+        choices.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'pick-card';
+          card.appendChild(createMediaElement(item, true, false));
+          const lbl = document.createElement('div');
+          lbl.className = 'pick-card-label';
+          lbl.textContent = `КАРТА #${idx + 1}`;
+          card.appendChild(lbl);
+
+          card.addEventListener('click', () => {
+            if (!awaitingCardPick) return;
+            awaitingCardPick = false;
+            cardsGrid.classList.add('hidden');
+            mediaBox.classList.remove('hidden');
+            mediaBox.innerHTML = '';
+            mediaBox.appendChild(createMediaElement(item, videoMuted, true));
+            startSlideMetronome();
+          });
+          cardsGrid.appendChild(card);
+        });
+        return;
+      }
+
+      cardsGrid.classList.add('hidden');
+      mediaBox.classList.remove('hidden');
+      mediaBox.innerHTML = '';
+
+      const item = drawNextUniqueSessionItem();
+      const rewindAction = fairRandInt(0, 1) === 0 ? 'fast' : 'seek';
+      const el = createMediaElement(item, videoMuted, true, {
+        rewindMode: ev.id === 'rewind',
+        rewindAction
+      });
+      mediaBox.appendChild(el);
+
+      if (ev.id === 'rewind') {
+        const banner = document.createElement('div');
+        banner.className = 'reveal-banner';
+        banner.textContent = item.type === 'video'
+          ? (rewindAction === 'fast' ? '🔄 ВИДЕО В ТЕМПЕ 1.5X' : '🔄 ПЕРЕМОТКА В СЕРЕДИНУ РОЛИКА')
+          : '🔄 РЕВЕРС-РЕЖИМ АКТИВЕН';
+        mediaBox.appendChild(banner);
+      }
+
+      if (ev.id === 'turbo') {
+        const baseSpd = fairRandInt(minSpd, maxSpd);
+        const turboSpd = Math.min(10, Math.max(8, baseSpd + 3));
+        const turboBeats = Math.max(6, Math.round(calcBalancedBeats(turboSpd, minBeats, maxBeats, useSmartBalance) * 0.65));
+        startSlideMetronome({ forcedSpeed: turboSpd, forcedBeats: turboBeats });
+        return;
+      }
+
+      if (ev.id === 'slowmo') {
+        const slowSpd = fairRandInt(1, 2);
+        const slowBeats = fairRandInt(12, 16);
+        startSlideMetronome({ forcedSpeed: slowSpd, forcedBeats: slowBeats });
+        return;
+      }
+
+      if (ev.id === 'ramp') {
+        const rampBeats = fairRandInt(20, 32);
+        startSlideMetronome({ forcedSpeed: 2, forcedBeats: rampBeats, rampUpEvery4: true });
+        return;
+      }
+
+      if (ev.id === 'freeze') {
+        const baseBeats = calcBalancedBeats(fairRandInt(minSpd, maxSpd), minBeats, maxBeats, useSmartBalance);
+        const freezeAt = fairRandInt(Math.max(3, Math.floor(baseBeats * 0.35)), Math.max(4, Math.floor(baseBeats * 0.7)));
+        startSlideMetronome({ forcedBeats: baseBeats, freezeOnBeat: freezeAt });
+        return;
+      }
+
+      if (ev.id === 'fog') {
+        el.style.filter = 'blur(34px) brightness(0.6)';
+        const banner = document.createElement('div');
+        banner.className = 'reveal-banner';
+        banner.textContent = '🌫 СКВОЗЬ ТУМАН: ПРОЯВЛЕНИЕ В КОНЦЕ...';
+        mediaBox.appendChild(banner);
+        startSlideMetronome({
+          progressiveReveal: true,
+          revealLate75: true,
+          revealTargetEl: el,
+          revealBannerEl: banner
+        });
+        return;
+      }
+
+      if (ev.id === 'double') {
+        const spd = fairRandInt(minSpd, maxSpd);
+        const doubledBeats = calcBalancedBeats(spd, minBeats, maxBeats, useSmartBalance) * 2;
+        forceNextRound3Cards = true;
+        startSlideMetronome({ forcedSpeed: spd, forcedBeats: doubledBeats });
+        return;
+      }
+
+      startSlideMetronome();
+    }
+
+    // === MODE 3: BOARD RACE TO 100 (Fixed evenly distributed traps & boosts) ===
+    function initBoardMode() {
+      boardTrackItems = new Array(100).fill(null);
+
+      // Generate evenly distributed traps (~20% of cells) & boosts (~14% of cells) across 4..97
+      boardTraps = new Set();
+      boardBoosts = new Set();
+      for (let cell = 4; cell <= 97; cell++) {
+        if (BOARD_CHECKPOINTS.has(cell)) continue;
+        // Deterministic + pseudo-random mix so every 6-cell dice window almost always has action
+        if (cell % 5 === 3 || cell % 11 === 0) {
+          boardTraps.add(cell);
+        } else if (cell % 7 === 4) {
+          boardBoosts.add(cell);
+        }
+      }
+
+      boardPos = 1;
+      boardMovesCount = 0;
+      queuedRollResult = null;
+      updateBoardHud();
+
+      if (diceTiming === 'during') {
+        startBoardSlide();
+      } else {
+        showDicePrompt();
+      }
+    }
+
+    function getBoardCellMedia(cellIndex) {
+      if (!boardTrackItems[cellIndex]) {
+        boardTrackItems[cellIndex] = drawNextUniqueSessionItem();
+      }
+      return boardTrackItems[cellIndex];
+    }
+
+    function getCellTypeLabel(pos) {
+      if (pos >= 100) return '🏁 ФИНИШ (100)';
+      if (BOARD_CHECKPOINTS.has(pos)) return '🛡 Чекпоинт';
+      if (boardTraps.has(pos)) return '⚠️ Ловушка';
+      if (boardBoosts.has(pos)) return '🚀 Ускоритель';
+      return 'Обычная клетка';
+    }
+
+    function describeUpcomingCells(pos) {
+      const notes = [];
+      for (let d = 1; d <= 6; d++) {
+        const c = pos + d;
+        if (c === 100) notes.push(`+${d} → 🏁 ФИНИШ`);
+        else if (c < 100 && boardTraps.has(c)) notes.push(`+${d} (кл.${c}) → ⚠️ Ловушка`);
+        else if (c < 100 && boardBoosts.has(c)) notes.push(`+${d} (кл.${c}) → 🚀 Ускоритель`);
+        else if (c < 100 && BOARD_CHECKPOINTS.has(c)) notes.push(`+${d} (кл.${c}) → 🛡 Чекпоинт`);
+      }
+      return notes.length ? 'В пределах броска: ' + notes.join(' • ') : 'Впереди чистый участок на 6 клеток';
+    }
+
+    function updateBoardHud() {
+      document.getElementById('stepCounter').textContent = `Клетка ${boardPos} / 100`;
+      document.getElementById('boardPosLabel').textContent = `Позиция: ${boardPos} из 100`;
+      document.getElementById('boardCellTypeLabel').textContent = getCellTypeLabel(boardPos);
+      document.getElementById('boardFill').style.width = `${boardPos}%`;
+    }
+
+    function computeBoardRollOutcome(fromPos) {
+      const roll = fairRandInt(1, 6);
+      let minAllowed = 1;
+      for (const cp of BOARD_CHECKPOINTS) {
+        if (fromPos >= cp) minAllowed = cp;
+      }
+
+      if (roll === 1 && fromPos > 3) {
+        const back = fairRandInt(2, 6);
+        const newPos = Math.max(minAllowed, fromPos - back);
+        const diff = newPos - fromPos;
+        return {
+          roll,
+          newPos,
+          delta: diff,
+          type: 'trap',
+          badgeText: diff === 0 ? '0 шагов (спас чекпоинт)' : `${diff} шагов назад`,
+          message: diff === 0
+            ? `Выпала 1 — но чекпоинт ${minAllowed} удержал от падения!`
+            : `Выпала 1 — откат назад на ${Math.abs(diff)} кл. (${fromPos} → ${newPos})`
+        };
+      }
+
+      const landed = Math.min(100, fromPos + roll);
+      if (landed < 100 && boardTraps.has(landed)) {
+        const penalty = fairRandInt(3, 7);
+        const newPos = Math.max(minAllowed, landed - penalty);
+        const diff = newPos - fromPos;
+        return {
+          roll,
+          newPos,
+          delta: diff,
+          type: 'trap',
+          badgeText: diff >= 0 ? `+${diff} шагов` : `${diff} шагов назад`,
+          message: `Выпало +${roll} → ⚠️ Ловушка на ${landed}! Откат -${penalty} (итог: ${fromPos} → ${newPos})`
+        };
+      }
+
+      if (landed < 100 && boardBoosts.has(landed)) {
+        const bonus = fairRandInt(3, 6);
+        const newPos = Math.min(100, landed + bonus);
+        const diff = newPos - fromPos;
+        return {
+          roll,
+          newPos,
+          delta: diff,
+          type: 'boost',
+          badgeText: `+${diff} шагов вперёд`,
+          message: `Выпало +${roll} → 🚀 Ускоритель на ${landed}! Рывок +${bonus} (итог: ${fromPos} → ${newPos})`
+        };
+      }
+
+      const diff = landed - fromPos;
+      return {
+        roll,
+        newPos: landed,
+        delta: diff,
+        type: 'boost',
+        badgeText: `+${diff} ${diff === 1 ? 'шаг' : (diff < 5 ? 'шага' : 'шагов')} вперёд`,
+        message: landed >= 100
+          ? `Выпало +${roll} — ТЫ ДОШЁЛ ДО 100-Й КЛЕТКИ! ФИНИШ!`
+          : `Выпало +${roll} — переход на +${diff} кл. (${fromPos} → ${landed})`
+      };
+    }
+
+    function startBoardSlide() {
+      stopMetronome();
+      slideUnlocked = false;
+      queuedRollResult = null;
+      isRollingDice = false;
+
+      document.getElementById('diceOverlay').classList.remove('visible');
+      document.getElementById('cardsGrid').classList.add('hidden');
+      const banner = document.getElementById('queuedDiceBanner');
+      banner.className = 'queued-dice-banner';
+      banner.textContent = '';
+
+      const rollDuringBtn = document.getElementById('rollDuringBtn');
+      rollDuringBtn.disabled = false;
+      rollDuringBtn.textContent = '🎲 Бросить';
+
+      if (boardPos >= 100) {
+        isOverdrive = true;
+        document.getElementById('playerScreen').classList.add('overdrive');
+        rollDuringBtn.disabled = true;
+        rollDuringBtn.textContent = '🏁 Финиш';
+        launchFinishSequence();
+        return;
+      }
+
+      const mediaBox = document.getElementById('mediaBox');
+      mediaBox.classList.remove('hidden');
+      mediaBox.innerHTML = '';
+      mediaBox.appendChild(createMediaElement(getBoardCellMedia(boardPos - 1), videoMuted, true));
+
+      const minCfg = parseInt(document.getElementById('minSpeedRange').value, 10);
+      const maxCfg = parseInt(document.getElementById('maxSpeedRange').value, 10);
+      const lo = Math.min(minCfg, maxCfg);
+      const hi = Math.max(minCfg, maxCfg);
+      const progress = boardPos / 100;
+      const dynamicMin = Math.min(hi, Math.round(lo + (hi - lo) * progress * 0.85));
+      const chosenSpeed = fairRandInt(dynamicMin, hi);
+
+      startSlideMetronome({ forcedSpeed: chosenSpeed });
+    }
+
+    function showDicePrompt() {
+      stopMetronome();
+      slideUnlocked = false;
+      awaitingCardPick = false;
+      isRollingDice = false;
+
+      document.getElementById('mediaBox').classList.add('hidden');
+      document.getElementById('cardsGrid').classList.add('hidden');
+      document.getElementById('queuedDiceBanner').classList.remove('visible');
+
+      const diceOverlay = document.getElementById('diceOverlay');
+      const diceCube = document.getElementById('diceCube');
+      const stepsBadge = document.getElementById('diceStepsBadge');
+      const diceText = document.getElementById('diceEventText');
+      const nextCells = document.getElementById('diceNextCells');
+      const rollBtn = document.getElementById('rollDuringBtn');
+
+      diceCube.className = 'dice-cube';
+      diceCube.textContent = '🎲';
+      stepsBadge.className = 'dice-steps-badge';
+      diceText.textContent = `Клетка ${boardPos} (${getCellTypeLabel(boardPos)}). Нажми «🎲 Бросить» внизу!`;
+      nextCells.textContent = describeUpcomingCells(boardPos);
+      diceOverlay.classList.add('visible');
+
+      rollBtn.disabled = false;
+      rollBtn.textContent = '🎲 Бросить';
+
+      document.getElementById('speedLabel').textContent = 'Ожидание броска';
+      document.getElementById('beatsLabel').textContent = `До финиша: ${100 - boardPos}`;
+      document.getElementById('progressFill').style.width = '0%';
+    }
+
+    document.getElementById('rollDuringBtn').addEventListener('click', () => {
+      const rb = document.getElementById('rollDuringBtn');
+      if (rb && rb.dataset.finishReady === '1') { delete rb.dataset.finishReady; finishSession(); return; }
+      if (mode !== 'board' || isRollingDice) return;
+
+      if (slideUnlocked && queuedRollResult) {
+        applyQueuedBoardMove();
+        return;
+      }
+
+      if (slideUnlocked && !queuedRollResult && !document.getElementById('diceOverlay').classList.contains('visible')) {
+        showDicePrompt();
+      }
+
+      isRollingDice = true;
+      ensureAudio();
+
+      const rollBtn = document.getElementById('rollDuringBtn');
+      const banner = document.getElementById('queuedDiceBanner');
+      const diceOverlay = document.getElementById('diceOverlay');
+      const diceCube = document.getElementById('diceCube');
+      const stepsBadge = document.getElementById('diceStepsBadge');
+      const diceText = document.getElementById('diceEventText');
+
+      rollBtn.disabled = true;
+      const isDuringActiveSlide = !diceOverlay.classList.contains('visible');
+
+      if (isDuringActiveSlide) {
+        banner.className = 'queued-dice-banner visible';
+        let ticks = 0;
+        const anim = setInterval(() => {
+          ticks++;
+          banner.textContent = `🎲 Кубик крутится: [ ${fairRandInt(1, 6)} ] ...`;
+          playTick(false, 'wood');
+          if (ticks >= 8) {
+            clearInterval(anim);
+            const outcome = computeBoardRollOutcome(boardPos);
+            queuedRollResult = outcome;
+            boardMovesCount++;
+            isRollingDice = false;
+
+            banner.className = `queued-dice-banner visible ${outcome.type}`;
+            banner.textContent = `🎲 Выпало ${outcome.roll} (${outcome.badgeText}) — перенос после ударов!`;
+            playTick(true, outcome.type === 'trap' ? 'kick' : 'synth');
+
+            if (slideUnlocked) {
+              const autoNext = document.getElementById('autoNextToggle').checked;
+              if (autoNext) {
+                setTimeout(applyQueuedBoardMove, 450);
+              } else {
+                rollBtn.disabled = false;
+                rollBtn.textContent = `➔ Перейти (${outcome.badgeText})`;
+              }
+            } else {
+              rollBtn.textContent = `🎲 Готово (${outcome.badgeText})`;
+            }
+          }
+        }, 55);
+      } else {
+        diceCube.className = 'dice-cube rolling';
+        stepsBadge.className = 'dice-steps-badge';
+        let ticks = 0;
+        const anim = setInterval(() => {
+          ticks++;
+          diceCube.textContent = fairRandInt(1, 6);
+          playTick(false, 'wood');
+          if (ticks >= 9) {
+            clearInterval(anim);
+            diceCube.classList.remove('rolling');
+            const outcome = computeBoardRollOutcome(boardPos);
+            boardMovesCount++;
+            boardPos = outcome.newPos;
+
+            diceCube.textContent = outcome.roll;
+            diceCube.classList.add(outcome.type);
+            stepsBadge.textContent = outcome.badgeText;
+            stepsBadge.className = `dice-steps-badge visible ${outcome.type}`;
+            diceText.textContent = outcome.message;
+            playTick(true, outcome.type === 'trap' ? 'kick' : 'synth');
+            updateBoardHud();
+
+            setTimeout(() => {
+              isRollingDice = false;
+              startBoardSlide();
+            }, 1150);
+          }
+        }, 60);
+      }
+    });
+
+    function applyQueuedBoardMove() {
+      if (!queuedRollResult) {
+        showDicePrompt();
+        return;
+      }
+      boardPos = queuedRollResult.newPos;
+      queuedRollResult = null;
+      updateBoardHud();
+      startBoardSlide();
+    }
+
+    // === FINISH SEQUENCE ===
+    function launchFinishSequence() {
+      stopMetronome();
+      clearFreezePause();
+      slideUnlocked = false;
+      awaitingCardPick = false;
+      document.getElementById('wheelActiveChip').classList.remove('visible');
+
+      const mediaBox = document.getElementById('mediaBox');
+      const cardsGrid = document.getElementById('cardsGrid');
+      const nextBtn = document.getElementById('nextBtn');
+      const finishSpeed = parseInt(document.getElementById('finishSpeedRange').value, 10);
+      const finishBeats = parseInt(document.getElementById('finishBeatsRange').value, 10);
+
+      document.getElementById('stepCounter').textContent = mode === 'board' ? 'КЛЕТКА 100 // ФИНИШ' : 'ФИНАЛЬНЫЙ РЫВОК';
+      if (mode !== 'board') {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '🔒 Финишный ритм';
+      }
+
+      if (finishStyle === 'choice') {
+        awaitingCardPick = true;
+        mediaBox.classList.add('hidden');
+        cardsGrid.classList.remove('hidden');
+        cardsGrid.innerHTML = '';
+
+        const maxPossible = Math.min(6, sessionDeck.length);
+        const randomCardCount = maxPossible <= 2 ? maxPossible : fairRandInt(2, maxPossible);
+        cardsGrid.classList.toggle('cols-3', randomCardCount >= 5);
+
+        const choices = [];
+        for (let i = 0; i < randomCardCount; i++) {
+          choices.push(drawNextUniqueSessionItem());
+        }
+
+        document.getElementById('speedBadgeTop').textContent = `СКР ${finishSpeed}/10`;
+        document.getElementById('speedLabel').textContent = `ВЫБОР ИЗ ${randomCardCount} КАРТ`;
+        document.getElementById('beatsLabel').textContent = 'Выбери финальную карту';
+        document.getElementById('progressFill').style.width = '0%';
+
+        choices.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'pick-card';
+          card.appendChild(createMediaElement(item, true, false));
+
+          const lbl = document.createElement('div');
+          lbl.className = 'pick-card-label';
+          lbl.textContent = `ФИНИШ #${idx + 1}`;
+          card.appendChild(lbl);
+
+          card.addEventListener('click', () => {
+            if (!awaitingCardPick) return;
+            awaitingCardPick = false;
+            cardsGrid.classList.add('hidden');
+            mediaBox.classList.remove('hidden');
+            mediaBox.innerHTML = '';
+            mediaBox.appendChild(createMediaElement(item, videoMuted, true));
+            startSlideMetronome({
+              forcedSpeed: finishSpeed,
+              forcedBeats: finishBeats,
+              progressiveReveal: false
+            });
+          });
+
+          cardsGrid.appendChild(card);
+        });
+      } else {
+        cardsGrid.classList.add('hidden');
+        mediaBox.classList.remove('hidden');
+        mediaBox.innerHTML = '';
+
+        const finalItem = mode === 'board'
+          ? getBoardCellMedia(99)
+          : drawNextUniqueSessionItem();
+
+        const el = createMediaElement(finalItem, videoMuted, true);
+        el.style.filter = 'blur(34px) brightness(0.6)';
+        mediaBox.appendChild(el);
+
+        const banner = document.createElement('div');
+        banner.className = 'reveal-banner';
+        banner.textContent = 'ИНТРИГА: ПРОЯВЛЕНИЕ В ПРОЦЕССЕ...';
+        mediaBox.appendChild(banner);
+
+        startSlideMetronome({
+          forcedSpeed: finishSpeed,
+          forcedBeats: finishBeats,
+          progressiveReveal: true,
+          revealTargetEl: el,
+          revealBannerEl: banner
+        });
+      }
+    }
+
+    // === CLASSIC & CARDS STEPS ===
+    function runStep() {
+      stopMetronome();
+      clearFreezePause();
+      slideUnlocked = false;
+      awaitingCardPick = false;
+
+      if (isOverdrive) {
+        launchFinishSequence();
+        return;
+      }
+
+      const mediaBox = document.getElementById('mediaBox');
+      const cardsGrid = document.getElementById('cardsGrid');
+      const nextBtn = document.getElementById('nextBtn');
+      const wheelChip = document.getElementById('wheelActiveChip');
+
+      wheelChip.classList.remove('visible');
+      document.getElementById('stepCounter').textContent = `${currentIndex + 1} / ${totalSteps}`;
+      nextBtn.disabled = true;
+      nextBtn.textContent = '🔒 Ждём ритм';
+
+      // Check forced 3-card round from Double Bet wheel event
+      if (mode === 'classic' && forceNextRound3Cards) {
+        forceNextRound3Cards = false;
+        wheelChip.textContent = '💥 Бонус ×2: 3 карты';
+        wheelChip.classList.add('visible');
+        renderCardsChoice(3);
+        return;
+      }
+
+      if (mode === 'classic') {
+        const wheelEnabled = document.getElementById('classicWheelToggle').checked;
+        // Pure random trigger (~42% chance before any slide)
+        if (wheelEnabled && fairRandInt(1, 100) <= 42) {
+          openWheelPrompt();
+          return;
+        }
+
+        cardsGrid.classList.add('hidden');
+        mediaBox.classList.remove('hidden');
+        mediaBox.innerHTML = '';
+
+        const item = drawNextUniqueSessionItem();
+        mediaBox.appendChild(createMediaElement(item, videoMuted, true));
+        startSlideMetronome();
+      } else if (mode === 'cards') {
+        const count = Math.min(cardsCount === 0 ? fairRandInt(2, 4) : cardsCount, sessionDeck.length);
+        renderCardsChoice(count);
+      }
+    }
+
+    function renderCardsChoice(count) {
+      const mediaBox = document.getElementById('mediaBox');
+      const cardsGrid = document.getElementById('cardsGrid');
+
+      awaitingCardPick = true;
+      mediaBox.classList.add('hidden');
+      cardsGrid.classList.remove('hidden');
+      cardsGrid.classList.remove('cols-3');
+      cardsGrid.innerHTML = '';
+
+      const actualCount = Math.min(count, sessionDeck.length);
+      const choices = [];
+      for (let i = 0; i < actualCount; i++) {
+        choices.push(drawNextUniqueSessionItem());
+      }
+
+      document.getElementById('speedLabel').textContent = 'ВЫБОР КАРТЫ';
+      document.getElementById('beatsLabel').textContent = 'Нажми на любую';
+      document.getElementById('progressFill').style.width = '0%';
+
+      choices.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'pick-card';
+        card.appendChild(createMediaElement(item, true, false));
+
+        const lbl = document.createElement('div');
+        lbl.className = 'pick-card-label';
+        lbl.textContent = `#${idx + 1}`;
+        card.appendChild(lbl);
+
+        card.addEventListener('click', () => {
+          if (!awaitingCardPick) return;
+          awaitingCardPick = false;
+          cardsGrid.classList.add('hidden');
+          mediaBox.classList.remove('hidden');
+          mediaBox.innerHTML = '';
+          mediaBox.appendChild(createMediaElement(item, videoMuted, true));
+          startSlideMetronome();
+        });
+
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    function triggerFreezePause() {
+      if (freezeTimerId) return;
+      let sec = fairRandInt(4, 6);
+      const overlay = document.getElementById('freezeOverlay');
+      const timerEl = document.getElementById('freezeTimerText');
+      timerEl.textContent = sec;
+      overlay.classList.add('visible');
+      playTick(true, 'kick');
+
+      freezeTimerId = setInterval(() => {
+        sec--;
+        timerEl.textContent = Math.max(0, sec);
+        if (sec <= 0) {
+          clearFreezePause();
+          playTick(true, 'synth');
+        }
+      }, 1000);
+    }
+
+    function startSlideMetronome(opts = {}) {
+      const minSpd = parseInt(document.getElementById('minSpeedRange').value, 10);
+      const maxSpd = parseInt(document.getElementById('maxSpeedRange').value, 10);
+      const minBeats = parseInt(document.getElementById('minBeatsRange').value, 10);
+      const maxBeats = parseInt(document.getElementById('maxBeatsRange').value, 10);
+
+      const useSmartBalance = document.getElementById('smartBalanceToggle').checked;
+      const mystery = document.getElementById('mysteryToggle').checked;
+      const autoNext = document.getElementById('autoNextToggle').checked;
+
+      currentSpeedLvl = opts.forcedSpeed || fairRandInt(minSpd, maxSpd);
+      targetBeats = opts.forcedBeats || calcBalancedBeats(currentSpeedLvl, minBeats, maxBeats, useSmartBalance);
+      currentBeat = 0;
+
+      const pulseDot = document.getElementById('pulseDot');
+      const speedLabel = document.getElementById('speedLabel');
+      const speedBadgeTop = document.getElementById('speedBadgeTop');
+      const beatsLabel = document.getElementById('beatsLabel');
+      const progressFill = document.getElementById('progressFill');
+      const nextBtn = document.getElementById('nextBtn');
+      const rollDuringBtn = document.getElementById('rollDuringBtn');
+
+      const updateSpeedText = () => {
+        speedLabel.textContent = opts.rampUpEvery4
+          ? `Разгон: ${currentSpeedLvl} / 10`
+          : `Скорость ${currentSpeedLvl} / 10`;
+        speedBadgeTop.textContent = `СКР ${currentSpeedLvl}/10`;
+      };
+
+      updateSpeedText();
+      beatsLabel.textContent = mystery ? 'Удары: ???' : `Удары: 0 / ${targetBeats}`;
+      progressFill.style.width = '0%';
+
+      let freezeUsed = false;
+
+      const triggerBeat = () => {
+        if (restTimerId || freezeTimerId) return;
+
+        // Ramp-up every 4 beats
+        if (opts.rampUpEvery4 && currentBeat > 0 && currentBeat % 4 === 0 && currentSpeedLvl < 10) {
+          currentSpeedLvl++;
+          updateSpeedText();
+          stopMetronome();
+          metroTimer = setInterval(triggerBeat, 60000 / speedToBpm(currentSpeedLvl));
+        }
+
+        currentBeat++;
+        totalSessionBeats++;
+        const isAccent = currentBeat === 1 || currentBeat % 4 === 1;
+        playTick(isAccent);
+
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred(isAccent ? 'medium' : 'light');
+        }
+
+        pulseDot.classList.add(isAccent ? 'accent' : 'active');
+        setTimeout(() => {
+          pulseDot.classList.remove('active', 'accent');
+        }, 85);
+
+        if (opts.progressiveReveal && opts.revealTargetEl) {
+          let revealRatio = 0;
+          if (opts.revealLate75) {
+            const startBeat = Math.floor(targetBeats * 0.72);
+            if (currentBeat >= startBeat) {
+              revealRatio = Math.min(1, (currentBeat - startBeat) / Math.max(1, targetBeats - startBeat));
+            }
+          } else {
+            revealRatio = Math.min(1, currentBeat / Math.max(1, targetBeats * 0.72));
+          }
+          const blurPx = Math.max(0, 34 * (1 - revealRatio));
+          const bright = 0.6 + 0.4 * revealRatio;
+          opts.revealTargetEl.style.filter = `blur(${blurPx.toFixed(1)}px) brightness(${bright.toFixed(2)})`;
+          if (revealRatio >= 1 && opts.revealBannerEl) {
+            opts.revealBannerEl.remove();
+            opts.revealBannerEl = null;
+          }
+        }
+
+        if (!mystery) {
+          beatsLabel.textContent = `Удары: ${currentBeat} / ${targetBeats}`;
+          progressFill.style.width = `${Math.min(100, (currentBeat / targetBeats) * 100)}%`;
+        } else {
+          progressFill.style.width = '100%';
+        }
+
+        // Freeze trigger mid-slide
+        if (opts.freezeOnBeat && !freezeUsed && currentBeat === opts.freezeOnBeat && currentBeat < targetBeats) {
+          freezeUsed = true;
+          triggerFreezePause();
+          return;
+        }
+
+        if (currentBeat >= targetBeats) {
+          stopMetronome();
+          slideUnlocked = true;
+
+          if (mode === 'board') {
+            if (isOverdrive) {
+              if (autoNext) setTimeout(finishSession, 300);
+              else {
+                rollDuringBtn.disabled = false;
+                rollDuringBtn.textContent = '🏁 Завершить';
+                rollDuringBtn.dataset.finishReady = '1';
+              }
+              return;
+            }
+            if (queuedRollResult) {
+              if (autoNext) {
+                setTimeout(applyQueuedBoardMove, 320);
+              } else {
+                rollDuringBtn.disabled = false;
+                rollDuringBtn.textContent = `➔ Перейти (${queuedRollResult.badgeText})`;
+              }
+            } else {
+              if (autoNext) {
+                setTimeout(showDicePrompt, 260);
+              } else {
+                rollDuringBtn.disabled = false;
+                rollDuringBtn.textContent = '🎲 Бросить';
+              }
+            }
+            return;
+          }
+
+          if (autoNext) {
+            setTimeout(advanceStep, 260);
+          } else {
+            nextBtn.disabled = false;
+            nextBtn.textContent = isOverdrive ? '🏁 Завершить' : 'Далее ➔';
+          }
+        }
+      };
+
+      triggerBeat();
+      metroTimer = setInterval(triggerBeat, 60000 / speedToBpm(currentSpeedLvl));
+    }
+
+    function advanceStep() {
+      stopMetronome();
+      clearFreezePause();
+      if (isOverdrive) {
+        finishSession();
+        return;
+      }
+      currentIndex++;
+      if (currentIndex >= totalSteps) {
+        finishSession();
+      } else {
+        runStep();
+      }
+    }
+
+    function finishSession() {
+      stopMetronome();
+      clearRestPause();
+      clearFreezePause();
+      document.getElementById('playerScreen').style.display = 'none';
+      document.getElementById('statSlides').textContent = mode === 'board' ? boardMovesCount : (currentIndex + 1);
+      document.getElementById('statBeats').textContent = totalSessionBeats;
+      document.getElementById('endSubtitle').textContent = mode === 'board'
+        ? '100-я клетка покорена!'
+        : 'Все ритм-блоки пройдены.';
+      document.getElementById('endScreen').style.display = 'flex';
+    }
+
+    // === REST PAUSE & "ALMOST" BUTTON ===
+    function triggerRestPause(subMessage) {
+      if (restTimerId) return;
+      let secondsLeft = fairRandInt(10, 15);
+      const overlay = document.getElementById('restOverlay');
+      const timerText = document.getElementById('restTimerText');
+      const subText = document.getElementById('restSubText');
+
+      timerText.textContent = secondsLeft;
+      subText.textContent = subMessage;
+      overlay.classList.add('visible');
+
+      restTimerId = setInterval(() => {
+        secondsLeft--;
+        timerText.textContent = Math.max(0, secondsLeft);
+        if (secondsLeft <= 0) {
+          clearRestPause();
+        }
+      }, 1000);
+    }
+
+    function clearRestPause() {
+      if (restTimerId) {
+        clearInterval(restTimerId);
+        restTimerId = null;
+      }
+      document.getElementById('restOverlay').classList.remove('visible');
+    }
+
+    document.getElementById('skipRestBtn').addEventListener('click', clearRestPause);
+
+    document.getElementById('almostBtn').addEventListener('click', () => {
+      if (mode === 'board') {
+        triggerRestPause('Пауза отдыха в гонке (10–15 сек). Темп скоро продолжится...');
+        return;
+      }
+
+      if (isOverdrive) return;
+
+      almostCount++;
+      const almostBtn = document.getElementById('almostBtn');
+      const finishBtn = document.getElementById('finishBtn');
+
+      if (almostCount >= almostRequired) {
+        almostBtn.classList.add('unlocked');
+        almostBtn.textContent = `🔥 Финиш открыт (${almostCount}/${almostRequired})`;
+        finishBtn.disabled = false;
+        triggerRestPause('Финиш разблокирован! Короткая передышка перед рывком...');
+      } else {
+        const left = almostRequired - almostCount;
+        almostBtn.textContent = `⚡ Почти всё (${almostCount}/${almostRequired})`;
+        triggerRestPause(`Отдых 10–15 сек. Осталось нажать «Почти всё» ещё ${left} раз(а) для открытия Финиша.`);
+      }
+    });
+
+    document.getElementById('finishBtn').addEventListener('click', () => {
+      if (mode === 'board' || almostCount < almostRequired || isOverdrive) return;
+      clearRestPause();
+      clearFreezePause();
+      isOverdrive = true;
+      document.getElementById('playerScreen').classList.add('overdrive');
+      document.getElementById('finishBtn').disabled = true;
+      launchFinishSequence();
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (!slideUnlocked) return;
+      advanceStep();
+    });
+
+    document.getElementById('videoMuteBtn').addEventListener('click', (e) => {
+      videoMuted = !videoMuted;
+      e.target.textContent = videoMuted ? '🔇 Видео' : '🔊 Видео';
+      document.querySelectorAll('#mediaBox video').forEach(v => v.muted = videoMuted);
+    });
+
+    document.getElementById('exitPlayerBtn').addEventListener('click', () => {
+      stopMetronome();
+      clearRestPause();
+      clearFreezePause();
+      isRollingDice = false;
+      isSpinningWheel = false;
+      document.getElementById('playerScreen').style.display = 'none';
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      document.getElementById('endScreen').style.display = 'none';
+    });
+
+    function initApp() {
+      try {
+        loadSavedState();
+      } catch (err) {
+        console.error('Init error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
